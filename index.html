@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Gerry Sinnott — Wikipedia Draft</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f8f9fa; --surface2:#eaecf0; --border:#a2a9b1; --border-soft:#c8ccd1;
+    --text:#202122; --muted:#54595d; --link:#3366cc; --link-visited:#795cb2; --redlink:#ba0000;
+    --accent:#3366cc; --banner-bg:#fef6e7; --banner-border:#ac6600; --note-bg:#eef3fb; --note-border:#3366cc;
+    --warn-bg:#fdf2e5; --ok:#14866d; --shadow:0 1px 2px rgba(0,0,0,.06);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101418; --surface:#1a1f24; --surface2:#242a30; --border:#4a5560; --border-soft:#39424c;
+      --text:#e8eaed; --muted:#a7adb5; --link:#88aaff; --link-visited:#b39ddb; --redlink:#ff7b72;
+      --banner-bg:#2a2113; --banner-border:#c98a1b; --note-bg:#16233a; --note-border:#88aaff;
+      --warn-bg:#2b1f14; --ok:#4cc2a6; color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:visited{color:var(--link-visited)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- draft toolbar ---------- */
+  .toolbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border-soft);padding:8px 0}
+  .toolbar-in{max-width:1060px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .toolbar .label{font-size:.82rem;color:var(--muted);margin-right:2px}
+  .btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:4px;padding:7px 14px;font-size:.88rem;cursor:pointer;min-height:36px}
+  .btn:hover{background:var(--surface2)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#202122;color:#fff;padding:10px 18px;border-radius:6px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- Wikipedia chrome ---------- */
+  .wiki-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0 0;flex-wrap:wrap}
+  .wiki-top .sitename{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;letter-spacing:.02em;color:var(--muted)}
+  .wiki-top .sitename b{color:var(--text);font-weight:600}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-top:10px;flex-wrap:wrap}
+  .tabs span,.tabs button{font-size:.85rem;padding:7px 12px;border:1px solid transparent;border-bottom:none;background:none;color:var(--link);cursor:pointer;font-family:inherit}
+  .tabs .active{color:var(--text);background:var(--bg);border-color:var(--border-soft);border-radius:4px 4px 0 0;position:relative;top:1px;font-weight:600}
+  .tabs .spacer{flex:1}
+
+  .ambox{border:1px solid var(--banner-border);border-left:10px solid var(--banner-border);background:var(--banner-bg);padding:12px 16px;margin:18px 0;font-size:.92rem}
+  .ambox b{font-weight:700}
+  .ambox p{margin:.3em 0}
+
+  h1.pagetitle{font-family:"Linux Libertine",Georgia,"Times New Roman",serif;font-weight:400;font-size:2rem;line-height:1.25;border-bottom:1px solid var(--border);padding-bottom:6px;margin:14px 0 4px}
+  .fromline{font-size:.82rem;color:var(--muted);margin:0 0 14px}
+  h2{font-family:"Linux Libertine",Georgia,"Times New Roman",serif;font-weight:400;font-size:1.5rem;border-bottom:1px solid var(--border-soft);padding-bottom:4px;margin:1.6em 0 .6em;line-height:1.3}
+  h3{font-size:1.12rem;margin:1.3em 0 .4em}
+  p{margin:.55em 0}
+  sup.ref{font-size:.72em;line-height:0}
+  sup.ref a{white-space:nowrap}
+  .hatnote{font-size:.9rem;font-style:italic;padding-left:1.6em;margin:.4em 0;color:var(--text)}
+  ul,ol{margin:.4em 0 .8em;padding-left:1.6em}
+  li{margin:.25em 0}
+  .small{font-size:.86rem;color:var(--muted)}
+
+  /* infobox */
+  .infobox{border:1px solid var(--border);background:var(--surface);border-collapse:collapse;font-size:.88rem;width:300px;float:right;margin:4px 0 14px 18px;box-shadow:var(--shadow)}
+  .infobox caption{background:var(--surface2);font-weight:700;font-size:1.02rem;padding:8px 6px;text-align:center}
+  .infobox th{text-align:left;vertical-align:top;padding:5px 8px;width:34%;font-weight:600}
+  .infobox td{padding:5px 8px;vertical-align:top}
+  .infobox tr{border-top:1px solid var(--border-soft)}
+  .infobox tr:first-of-type{border-top:none}
+  .infobox .ib-head{background:var(--surface2);text-align:center;font-weight:700;padding:6px}
+  @media (max-width:640px){ .infobox{float:none;width:100%;margin:8px 0 14px} }
+
+  /* TOC */
+  .toc{border:1px solid var(--border);background:var(--surface);display:inline-block;padding:10px 18px 12px 12px;font-size:.9rem;margin:10px 0;max-width:100%}
+  .toc .toc-title{font-weight:700;text-align:center;margin-bottom:6px}
+  .toc ol{margin:0;padding-left:1.4em}
+  .toc li{margin:.18em 0}
+  @media (max-width:640px){ .toc{display:block} }
+
+  /* productions table */
+  table.wikitable{border:1px solid var(--border);border-collapse:collapse;font-size:.9rem;margin:12px 0;width:100%}
+  table.wikitable th{background:var(--surface2);border:1px solid var(--border);padding:7px 10px;text-align:left}
+  table.wikitable td{border:1px solid var(--border-soft);padding:7px 10px;vertical-align:top}
+  @media (max-width:640px){
+    table.wikitable,table.wikitable tbody,table.wikitable tr,table.wikitable td{display:block;width:100%}
+    table.wikitable thead{display:none}
+    table.wikitable tr{border:1px solid var(--border);margin-bottom:10px;background:var(--surface)}
+    table.wikitable td{border:none;border-top:1px solid var(--border-soft)}
+    table.wikitable td:first-child{border-top:none;font-weight:700;background:var(--surface2)}
+  }
+
+  /* references */
+  .refs{font-size:.85rem;column-count:1}
+  @media (min-width:760px){ .refs{column-count:2;column-gap:2.2em} }
+  .refs li{margin:.35em 0;break-inside:avoid}
+  .refs .src{color:var(--muted)}
+
+  .categories{border:1px solid var(--border-soft);background:var(--surface);padding:8px 12px;font-size:.86rem;margin-top:28px}
+  .unverified{border:1px dashed var(--banner-border);background:var(--warn-bg);padding:2px 7px;border-radius:3px;font-size:.8rem;white-space:nowrap}
+
+  /* editor panel (not part of the article) */
+  .editor-panel{margin-top:44px;border-top:3px double var(--border);padding-top:8px}
+  .editor-panel h2{border-bottom:none;font-family:inherit;font-weight:700;font-size:1.3rem}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{border:1px solid var(--border-soft);background:var(--surface);padding:12px 14px;margin:0 0 10px;border-radius:6px}
+  .checklist .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:5px}
+  .tag.open{background:var(--warn-bg);border:1px solid var(--banner-border);color:var(--text)}
+  .tag.fixed{background:var(--note-bg);border:1px solid var(--note-border);color:var(--text)}
+  .checklist p{margin:.2em 0;font-size:.93rem}
+  .notebox{border:1px solid var(--note-border);background:var(--note-bg);padding:12px 16px;font-size:.92rem;margin:14px 0;border-radius:4px}
+  .notebox p{margin:.3em 0}
+
+  /* wikitext view */
+  #wikitext-view{display:none}
+  #wikitext-view.open{display:block}
+  #wikitext-box{width:100%;min-height:480px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.5;padding:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:4px}
+  [contenteditable="true"]{outline:2px dashed var(--accent);outline-offset:6px}
+  .edit-hint{display:none;font-size:.88rem;background:var(--note-bg);border:1px solid var(--note-border);padding:10px 14px;margin:12px 0}
+  .edit-hint.show{display:block}
+  footer{margin-top:40px;border-top:1px solid var(--border-soft);padding-top:12px;font-size:.82rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="toolbar" role="region" aria-label="Draft tools">
+  <div class="toolbar-in">
+    <span class="label">Family draft tools:</span>
+    <button class="btn" id="btn-edit" aria-pressed="false">✎ Edit the article text</button>
+    <button class="btn" id="btn-wikitext">View wikitext for Wikipedia</button>
+    <button class="btn" id="btn-copy">Copy wikitext</button>
+    <button class="btn primary" id="btn-download">Download wikitext (.wiki)</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="wiki-top">
+    <div class="sitename"><b>Wikipedia</b> &nbsp;·&nbsp; Draft article — not yet published</div>
+    <div class="small">Draft: Gerry Sinnott</div>
+  </div>
+  <nav class="tabs" aria-label="Page tabs">
+    <span class="active">Article</span>
+    <button type="button" id="tab-wikitext">Wikitext</button>
+    <span class="spacer"></span>
+    <span>Read</span><span>View source</span><span>View history</span>
+  </nav>
+
+  <div class="ambox" role="note">
+    <p><b>This is a draft article, prepared for review before submission to Wikipedia.</b> It is written in Wikipedia's format and style so it can be checked, corrected and then submitted through Wikipedia's Articles for Creation process, where volunteer editors will review it. Every statement below is tied to a published source listed in the References. Points the research could not verify are <b>not</b> stated as fact in the article — they are listed separately in the family checklist at the bottom of this page.</p>
+  </div>
+
+  <div class="edit-hint" id="edit-hint">Edit mode is on: click any paragraph in the article below and type to change it. Changes stay on this screen only — when the wording is right, use <b>View wikitext</b> and copy the final text, or note the changes and send them back so the draft can be updated for everyone.</div>
+
+  <!-- ================= ARTICLE VIEW ================= -->
+  <article id="article-view">
+
+  <h1 class="pagetitle">Gerry Sinnott</h1>
+  <p class="fromline">From Wikipedia, the free encyclopedia — <i>draft</i></p>
+
+  <table class="infobox" aria-label="Infobox">
+    <caption>Gerry Sinnott</caption>
+    <tr><th scope="row">Born</th><td>29 November 1940<br>Nenagh, County Tipperary, Ireland</td></tr>
+    <tr><th scope="row">Died</th><td>10 October 2019 (aged 78)<br>Bray, County Wicklow, Ireland</td></tr>
+    <tr><th scope="row">Occupation</th><td>Theatre producer; managing director of the Olympia Theatre, Dublin; printer</td></tr>
+    <tr><th scope="row">Years active</th><td>1970s–1990s (Olympia start date disputed — see article)</td></tr>
+    <tr><th scope="row">Known for</th><td>Reviving the Olympia Theatre, Dublin; <i>West Side Story</i> (1990); <i>Children of a Lesser God</i> (1983)</td></tr>
+    <tr><th scope="row">Spouse</th><td>Ann Williams (actress; former wife)</td></tr>
+    <tr><th scope="row">Children</th><td>Fiona, Shane and Tara Sinnott</td></tr>
+    <tr><td colspan="2" class="ib-head">Printing</td></tr>
+    <tr><th scope="row">Company</th><td>Aungier Print Limited (incorporated 4 March 1994; dissolved 9 April 2020)</td></tr>
+  </table>
+
+  <div id="lead">
+  <p><b>Gerry Sinnott</b> (29 November 1940 – 10 October 2019) was an Irish theatre producer and impresario, best known as the managing director who revived Dublin's <a href="https://en.wikipedia.org/wiki/Olympia_Theatre,_Dublin">Olympia Theatre</a> after its prolonged closure in the 1970s and ran it until its sale in 1995.<sup class="ref"><a href="#ref1">[1]</a></sup> A printer by first trade and a former actor, he presented or produced a long run of plays and musicals at the Olympia through the 1980s and early 1990s, including <i>Children of a Lesser God</i> (1983), <i>Blood Brothers</i> (1989–90) and a £1 million production of <i>West Side Story</i> (1990) cast partly in New York.<sup class="ref"><a href="#ref1">[1]</a></sup><sup class="ref"><a href="#ref5">[5]</a></sup> He also ran the Dublin printing company Aungier Print alongside the theatre.<sup class="ref"><a href="#ref1">[1]</a></sup></p>
+
+  <p>Sinnott spent £300,000 refurbishing the Olympia and was credited with saving the theatre after the collapse of its proscenium arch in 1974.<sup class="ref"><a href="#ref1">[1]</a></sup> His tenure ended with a partnership with Denis Desmond's MCD and the theatre's sale in 1995, after an earlier agreed sale had collapsed into litigation.<sup class="ref"><a href="#ref1">[1]</a></sup><sup class="ref"><a href="#ref5">[5]</a></sup> A bursary for LGBT theatre artists was named after him in 2020, and in 2021 his family led the campaign against the theatre's renaming as the 3Olympia.<sup class="ref"><a href="#ref10">[10]</a></sup><sup class="ref"><a href="#ref11">[11]</a></sup></p>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Contents">
+    <div class="toc-title">Contents</div>
+    <ol>
+      <li><a href="#early">Early life and acting</a></li>
+      <li><a href="#printing">Printing</a></li>
+      <li><a href="#olympia">The Olympia Theatre</a></li>
+      <li><a href="#productions">Productions</a></li>
+      <li><a href="#sale">Olympia sale and litigation</a></li>
+      <li><a href="#legacy">Later recognition and legacy</a></li>
+      <li><a href="#personal">Personal life and death</a></li>
+      <li><a href="#references">References</a></li>
+    </ol>
+  </div>
+
+  <h2 id="early">Early life and acting</h2>
+  <p>Sinnott was born on 29 November 1940 in Nenagh, County Tipperary, one of eight children of Thomas Sinnott, a retailer, and Molly Sinnott (née Friel).<sup class="ref"><a href="#ref1">[1]</a></sup> He came from Ballyartella, outside Nenagh, and was apprenticed as a printer at the <i>Nenagh Guardian</i> at the age of 14, working as a compositor.<sup class="ref"><a href="#ref1">[1]</a></sup><sup class="ref"><a href="#ref5">[5]</a></sup> He was fluent in Irish.<sup class="ref"><a href="#ref1">[1]</a></sup></p>
+  <p>Acting in local drama societies led, at the age of 20, to praise for his performances at the All-Ireland Gaelic Drama Festival in Thurles. A year later he appeared at An Taibhdhearc in Galway, where he was spotted by Ernest Blythe and cast at the Abbey Theatre alongside a young Donal McCann.<sup class="ref"><a href="#ref1">[1]</a></sup> The Abbey's director, Frank Dermody, discouraged him from pursuing acting professionally. Sinnott later recalled: "It was shattering at the time, but in retrospect it was a good thing, because now I think I've found my niche."<sup class="ref"><a href="#ref1">[1]</a></sup> Condolence messages published after his death also recalled his early involvement with the Strand Players in Nenagh and with productions at Nenagh Town Hall, and his success with Kiladangan hurling teams at under-17 level in 1957 and under-21 level in 1960.<sup class="ref"><a href="#ref2">[2]</a></sup></p>
+
+  <h2 id="printing">Printing</h2>
+  <p>Sinnott continued in printing alongside his theatre work and was managing director of the Olympia while running Aungier Print.<sup class="ref"><a href="#ref1">[1]</a></sup> Aungier Print Limited was incorporated on 4 March 1994 (company number 213954), based at Sackville Place, off O'Connell Street in Dublin, and was dissolved on 9 April 2020 after a winding-up process through the second half of 2019.<sup class="ref"><a href="#ref7">[7]</a></sup><sup class="ref"><a href="#ref8">[8]</a></sup> Company-information services list its directors as Gerard Michael Sinnott, Fiona Mary Sinnott and Tara Sinnott, with Fiona Sinnott also as company secretary, and its shareholders as Tara, Fiona and Shane Sinnott. <span class="small">(Directors and shareholders are currently sourced to company-data aggregators rather than to the Companies Registration Office itself — see the family checklist below.)</span><sup class="ref"><a href="#ref7">[7]</a></sup> An earlier business name, Brendan Press, appears as a Dublin printing imprint in the 1970s — in Thom's Commercial Directory for 1978, at Clinch's Court, North Strand, and on a 1976 Abbey Theatre playbill — although Sinnott's role in that business has not been independently established.<sup class="ref"><a href="#ref6">[6]</a></sup></p>
+
+  <h2 id="olympia">The Olympia Theatre</h2>
+  <p class="hatnote">Main article: Olympia Theatre, Dublin</p>
+  <p>The Olympia, one of Dublin's oldest theatres, was badly damaged when its proscenium arch collapsed in 1974 and faced a prolonged closure under Dublin City Council. Sinnott is credited with reviving the theatre after that closure, and spent £300,000 on refurbishing it.<sup class="ref"><a href="#ref1">[1]</a></sup> Sources differ on when his tenure began: the theatre's own history describes the board he joined running the Olympia from the mid-1980s until its purchase by Denis Desmond and Caroline Downey in 1995, while another venue history states that he took over the lease and the running of the theatre in 1977 and had an "18 year reign until 1995".<sup class="ref"><a href="#ref3">[3]</a></sup><sup class="ref"><a href="#ref12">[12]</a></sup> His <i>Irish Times</i> obituary states that he later partnered with Denis Desmond and MCD, whose company eventually bought the theatre from him when he was its sole owner.<sup class="ref"><a href="#ref1">[1]</a></sup></p>
+  <p>By May 1984 Sinnott was the Olympia's managing director, and was publicly critical of arts funding: in an <i>Irish Times</i> report of a theatre seminar that month he described the figure of less than 2 per cent of Dubliners attending the theatre as "pathetically small" and called the Arts Council's touring policy "disastrous".<sup class="ref"><a href="#ref4">[4]</a></sup> In September 1984 he confirmed that the theatre would be temporarily renamed the Star of Erin — its original 1916 name — for a production opening that October.<sup class="ref"><a href="#ref4">[4]</a></sup> In 1991 he launched "Midnight at the Olympia", a late-night rock showcase.<sup class="ref"><a href="#ref1">[1]</a></sup> Correspondence held by the University of Limerick archives also records his interest, in 1988–89 and again in 1994, in producing a play titled <i>The Stepping Stone</i>, subject to finance being available in advance; the production did not proceed.<sup class="ref"><a href="#ref13">[13]</a></sup></p>
+
+  <h2 id="productions">Productions</h2>
+  <p>Sinnott presented productions under his own name and, for <i>Children of a Lesser God</i> in 1983, under the presenting credit "Gerry Sinnott Productions".<sup class="ref"><a href="#ref5">[5]</a></sup> His productions mixed musicals, comedies and drama. Among the most notable:</p>
+  <ul>
+    <li><i><b>Children of a Lesser God</b></i> (1983) — Mark Medoff's play opened at the Olympia in spring 1983 and transferred to Cork on 4 July 1983.<sup class="ref"><a href="#ref5">[5]</a></sup></li>
+    <li><i><b>West Side Story</b></i> (1990–91) — his largest production, costing £1 million (reported at the time as well over £1 million), ran for four months to packed houses over a 16-week run from December 1990.<sup class="ref"><a href="#ref1">[1]</a></sup><sup class="ref"><a href="#ref5">[5]</a></sup> Sinnott auditioned in New York, including auditioning 1,000 women for the role of Anita.<sup class="ref"><a href="#ref5">[5]</a></sup> Reviewing the opening for <i>The Irish Times</i>, David Nowlan found "considerable merit in an energetic show", praising the dancing and the lovers while judging the staging "a copy of a copy of the original".<sup class="ref"><a href="#ref4">[4]</a></sup> Court papers in later litigation recorded that the production lost at least £100,000.<sup class="ref"><a href="#ref5">[5]</a></sup></li>
+    <li><i><b>Keely and Du</b></i> (1993) — Jane Martin's play about abortion, starring Louise Fletcher, courted controversy at the 1993 Dublin Theatre Festival.<sup class="ref"><a href="#ref1">[1]</a></sup></li>
+    <li><i><b>La Cage aux Folles</b></i> (1993) — Sinnott staged the Irish premiere of the musical a week after homosexuality was decriminalised in Ireland (24 June 1993).<sup class="ref"><a href="#ref10">[10]</a></sup></li>
+    <li><b>Christmas pantomime, 1998</b> — he was the first Irish producer to cast two young black Irish actors, Peter Smith and Samantha Mumba, as the leads of a Christmas pantomime.<sup class="ref"><a href="#ref1">[1]</a></sup></li>
+  </ul>
+
+  <table class="wikitable" aria-label="Selected productions">
+    <thead><tr><th>Year</th><th>Production</th><th>Venue / run</th><th>Sinnott's credit</th></tr></thead>
+    <tbody>
+      <tr><td>1983</td><td><i>Children of a Lesser God</i> by Mark Medoff</td><td>Olympia, spring 1983; Cork transfer, 4 July 1983</td><td>Presenter (as Gerry Sinnott Productions)</td></tr>
+      <tr><td>1984</td><td><i>Facade</i> by Trish McMenamin</td><td>Olympia, from 4 July 1984</td><td>Presenter (with Kite Productions)</td></tr>
+      <tr><td>1984</td><td><i>Run for Your Wife</i> by Ray Cooney</td><td>Olympia, 1984; Cork tour, 1986</td><td>Presenter (with Kevin Bourke and Pat Egan)</td></tr>
+      <tr><td>1986</td><td><i>How the Other Half Loves</i> by Alan Ayckbourn</td><td>Olympia, from 14 August 1986</td><td>Presenter</td></tr>
+      <tr><td>1986</td><td><i>Bugsy Malone</i></td><td>Olympia, Christmas 1986; 100-child cast; costumes by Joan Bergin</td><td>Presenter</td></tr>
+      <tr><td>1987</td><td><i>Noises Off</i></td><td>Olympia, March 1987</td><td>Olympia production</td></tr>
+      <tr><td>1988</td><td><i>Nunsense</i></td><td>Olympia, opened 21 June 1988</td><td>Assistant producer</td></tr>
+      <tr><td>1989–90</td><td><i>Blood Brothers</i> by Willy Russell</td><td>Olympia, from 26 December 1989; Cork Opera House, 16–28 April 1990</td><td>Promoter</td></tr>
+      <tr><td>1990</td><td><i>It Runs in the Family</i> by Ray Cooney</td><td>Olympia, from 21 May 1990</td><td>Presenter</td></tr>
+      <tr><td>1990–91</td><td><i>West Side Story</i></td><td>Olympia, opened 11 December 1990; 16-week run</td><td>Presenter</td></tr>
+      <tr><td>1992–93</td><td><i>The Woman in Black</i></td><td>Olympia, 29 December 1992 – 16 January 1993</td><td>Presenter</td></tr>
+      <tr><td>1993</td><td><i>La Cage aux Folles</i> (Irish premiere)</td><td>Olympia, 1993</td><td>Presenter</td></tr>
+      <tr><td>1993</td><td><i>Keely and Du</i> by Jane Martin</td><td>Dublin Theatre Festival, 1993</td><td>Producer</td></tr>
+      <tr><td>1997</td><td><i>Aspects of Love</i></td><td>—</td><td>Co-producer</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Production credits and dates are drawn from National Library of Ireland programme records and Irish Newspaper Archive coverage; see References 5 and 6. His former wife Ann Sinnott appeared in the casts of <i>Facade</i> and <i>Run for Your Wife</i>, and his daughter Fiona Sinnott played Sister Mary Leo in <i>Nunsense</i>.<sup class="ref"><a href="#ref5">[5]</a></sup></p>
+
+  <h2 id="sale">Olympia sale and litigation</h2>
+  <p>An agreed sale of the Olympia in 1991 collapsed, and in 1995 Sinnott sued the publican Gerry O'Reilly for over £250,000 arising from the failed transaction. The case papers recorded Sinnott's holding as 25,025 shares, priced at £340,000, and recorded the loss of at least £100,000 on <i>West Side Story</i>.<sup class="ref"><a href="#ref5">[5]</a></sup> The theatre was sold in 1995 to Denis Desmond and Caroline Downey, per the venue's own history; Sinnott's obituary records that Desmond's company bought it from Sinnott, by then its sole owner, after a period in partnership with Desmond and MCD.<sup class="ref"><a href="#ref1">[1]</a></sup><sup class="ref"><a href="#ref3">[3]</a></sup></p>
+
+  <h2 id="legacy">Later recognition and legacy</h2>
+  <p>In May 2014 the Olympia held a celebratory night in Sinnott's honour — billed as "Olympia Stars Salute to Gerry Sinnott" on 18 May 2014 — at which a message from the President of Ireland, Michael D. Higgins, was included.<sup class="ref"><a href="#ref1">[1]</a></sup><sup class="ref"><a href="#ref9">[9]</a></sup></p>
+  <p>In 2020 the International Dublin Gay Theatre Festival announced the Gerry Sinnott (LGBT Ally) Bursary, one of five new bursaries for Irish LGBT+ theatre, supported that year by Sinnott's family. Announcing it, the festival recalled that he "was not afraid to push boundaries, and put on the Irish premiere of <i>La Cage aux Folles</i> only a week after homosexuality was decriminalised in Ireland", and that LGBT artists were always welcome at the Olympia under his tenure.<sup class="ref"><a href="#ref10">[10]</a></sup></p>
+  <p>When the Olympia was renamed the 3Olympia under a sponsorship deal in 2021, Sinnott's family called the change "cultural vandalism" and organised a petition against it; his daughter Fiona was quoted in <i>The Guardian</i>'s coverage of the backlash, which noted that Sinnott had taken over and revived the theatre after a rocky period in the 1970s.<sup class="ref"><a href="#ref11">[11]</a></sup></p>
+
+  <h2 id="personal">Personal life and death</h2>
+  <p>Sinnott was survived by his children Fiona, Shane and Tara, his former wife Ann Williams, an actress who had performed in his productions under the name Ann Sinnott, his sisters Eileen, Therese and Dolores, and his brother Thomas. His sisters Miriam and Angela and his brother Patrick, a Royal Navy sailor killed aboard HMS <i>Amethyst</i> in the Yangtze incident of 1949, predeceased him.<sup class="ref"><a href="#ref1">[1]</a></sup></p>
+  <p>He died on 10 October 2019, aged 78, late of Rathfarnham, Dublin, and Nenagh. His death notice records that he died at Cairnhill Nursing Home, Bray, County Wicklow, surrounded by his family; his funeral was held in Rathfarnham with burial at Crosstown Cemetery, Wexford.<sup class="ref"><a href="#ref2">[2]</a></sup> His obituary in <i>The Irish Times</i> was headlined "Impresario who revived the Olympia Theatre".<sup class="ref"><a href="#ref1">[1]</a></sup></p>
+
+  <h2 id="references">References</h2>
+  <ol class="refs">
+    <li id="ref1">"Gerry Sinnott obituary: Impresario who revived the Olympia Theatre". <i>The Irish Times</i>. 1 November 2019. <span class="src">— Birth and death dates; Nenagh origins; Nenagh Guardian apprenticeship; acting career (Thurles, An Taibhdhearc, Ernest Blythe, Abbey, Donal McCann, Frank Dermody); £300,000 refurbishment; £1 million West Side Story and four-month run; "Midnight at the Olympia" (1991); partnership with Denis Desmond and MCD and sale as sole owner; Keely and Du (1993); 1998 pantomime casting; May 2014 tribute with a message from President Michael D. Higgins; family survivors.</span></li>
+    <li id="ref2">Death notice and condolence book, Gerry Sinnott (Rathfarnham). RIP.ie. October 2019. <span class="src">— Death on 10 October 2019 at Cairnhill Nursing Home, Bray; funeral Rathfarnham; burial Crosstown Cemetery, Wexford; condolence recollections of the Strand Players, Nenagh Town Hall and Kiladangan hurling (1957, 1960).</span></li>
+    <li id="ref3">Olympia Theatre venue history (3Olympia). <span class="src">— The theatre board, including Sinnott, ran the Olympia from the mid-1980s until its purchase by Denis Desmond and Caroline Downey in 1995.</span></li>
+    <li id="ref4"><i>The Irish Times</i> archive: Maev Kennedy, "Spotlight turns on problems of the theatre", 14 May 1984, p. 8; "Theatre to have name change", 20 September 1984, p. 8; David Nowlan, "Considerable merit in an energetic show" (West Side Story review), 12 December 1990, p. 14; David Nowlan, "1984 in the Theatre" (Facade notice), 28 December 1984, p. 14.</li>
+    <li id="ref5">Irish Newspaper Archive coverage, searched 29 November 2026. <span class="src">— Children of a Lesser God (Olympia, spring 1983; Cork, 4 July 1983); Run for Your Wife (1984; Cork tour 1986); Facade reviews (Sunday Press; Sunday Independent); Bugsy Malone (Christmas 1986); Nunsense (opened 21 June 1988); Blood Brothers (Cork Opera House, 16–28 April 1990); West Side Story (16 weeks from 6 December 1990; cost well over £1 million; New York auditions); 1995 litigation over the collapsed 1991 Olympia sale.</span></li>
+    <li id="ref6">National Library of Ireland catalogue. <span class="src">— Programme credits: Facade (4 July 1984), How the Other Half Loves (14 August 1986), It Runs in the Family (21 May 1990), The Woman in Black (29 December 1992 – 16 January 1993); Brendan Press imprint on a 1976 Abbey playbill; Thom's Commercial Directory 1978.</span></li>
+    <li id="ref7">GlobalDatabase and SoloCheck company profiles, Aungier Print Limited (no. 213954). <span class="src">— Incorporated 4 March 1994; dissolved 9 April 2020; directors Gerard Michael Sinnott, Fiona Mary Sinnott and Tara Sinnott; shareholders Tara, Fiona and Shane Sinnott. Aggregator sources — a Companies Registration Office printout (€3.50) is the citable upgrade.</span></li>
+    <li id="ref8">Companies Registration Office gazette notices (cro.ie). <span class="src">— Aungier Print Limited filings: B10 (10 October 2017); G1F and E2 (19 July 2019); E6 final winding-up meeting (25 November 2019).</span></li>
+    <li id="ref9">GoldenPlec, "Olympia Stars Salute to Gerry Sinnott" (goldenplec.com/olympia-stars-salute-gerry-sinnott/). <span class="src">— Tribute evening announcement, 18 May 2014. Corroborated by The Irish Times obituary (ref. 1).</span></li>
+    <li id="ref10">GCN, "Five new bursaries announced for Irish LGBT+ theatre" (2021); International Dublin Gay Theatre Festival (gaytheatre.ie, 2021). <span class="src">— The Gerry Sinnott (LGBT Ally) Bursary, supported in 2020 by his family; La Cage aux Folles Irish premiere a week after decriminalisation.</span></li>
+    <li id="ref11">Rory Carroll, "3's a crowd: backlash over sponsor's name change for Dublin's Olympia theatre". <i>The Guardian</i>. 21 September 2021. <span class="src">— The family called the renaming "cultural vandalism" and organised a petition; Fiona Sinnott quoted. See also: Irish Independent, 17 September 2021 (Fiona Sinnott interview; full text not captured).</span></li>
+    <li id="ref12">Carrefour des arts, Olympia Theatre venue history. <span class="src">— "Gerry Sinnott took over the lease &amp; the running of The Olympia [in 1977] and enjoyed an 18 year reign until 1995."</span></li>
+    <li id="ref13">University of Limerick archives (ArchivUL), dossier IE 2135 P30/2/1/26/6. <span class="src">— Correspondence with Gerry Sinnott, Olympia Theatre, relating to his interest in producing The Stepping Stone, 1988–1989 and 1994.</span></li>
+  </ol>
+
+  <div class="categories">Categories: 1940 births &nbsp;·&nbsp; 2019 deaths &nbsp;·&nbsp; Irish theatre managers and producers &nbsp;·&nbsp; People from Nenagh &nbsp;·&nbsp; Abbey Theatre &nbsp;·&nbsp; Printers from Ireland <span class="small">(suggested — Wikipedia editors will finalise)</span></div>
+
+  </article>
+
+  <!-- ================= WIKITEXT VIEW ================= -->
+  <section id="wikitext-view" aria-label="Wikitext">
+    <h1 class="pagetitle">Wikitext — copy this into Wikipedia</h1>
+    <p class="small">Paste this into a Wikipedia draft page (for example, <i>Draft:Gerry Sinnott</i> via Articles for Creation). Reference details are written as plain citations; a Wikipedia editor can convert them to citation templates during review. Edit the text here first if you like — Copy and Download use whatever is in the box.</p>
+    <textarea id="wikitext-box" spellcheck="false"></textarea>
+    <p style="margin-top:12px"><button class="btn" id="btn-copy2">Copy wikitext</button> <button class="btn primary" id="btn-download2">Download wikitext (.wiki)</button> <button class="btn" id="btn-back">← Back to article</button></p>
+  </section>
+
+  <!-- ================= FAMILY CHECKLIST ================= -->
+  <section class="editor-panel" id="checklist">
+    <h2>For Shane, Fiona and Tara — read before submitting</h2>
+    <p>This section is <b>not</b> part of the article. It lists everything the research could not pin down, so nobody has to guess. Anything marked <span class="unverified">family recollection only</span> has deliberately been kept out of the article text above — Wikipedia will remove unsourced claims, and leaving them out now makes the review go better.</p>
+
+    <div class="notebox">
+      <p><b>Why this draft has a real chance:</b> Wikipedia asks for significant coverage in independent, reliable sources. This article rests on a national-paper obituary (<i>The Irish Times</i>, 1 Nov 2019), a national-paper review and profile pieces in the same paper, contemporaneous newspaper coverage of the productions, and 1995 press coverage of the Olympia sale court case — plus the posthumous bursary named after him. That makes a short article arguably defensible. It is not a guarantee: Articles for Creation reviewers decide, and they may still ask for more.</p>
+    </div>
+
+    <ul class="checklist">
+      <li><span class="tag open">Still open — needs a document</span>
+        <p><b>Aungier Print directorship.</b> The article names the directors from company-data websites (GlobalDatabase / SoloCheck), not from the Companies Registration Office itself — the CRO portal blocked automated access. A €3.50 CRO company printout for Aungier Print Limited (no. 213954) would make this fully citable. Worth doing before submitting.</p></li>
+      <li><span class="tag open">Still open — no source found</span>
+        <p><b>Cause of death.</b> The family knows Gerry died of frontotemporal dementia, but no published source states it, so the article does not mention it. A civil death record would be needed to add it.</p></li>
+      <li><span class="tag open">Unverified — kept out of the article</span>
+        <p><b>Tara in <i>Bugsy Malone</i> (Christmas 1986).</b> The production itself is confirmed (100-child cast), but no programme, review or photo caption found in five research passes names Tara in the cast. There is no evidence either way. A surviving 1986 programme — the Olympia's own archive is the best remaining lead — would settle it.</p></li>
+      <li><span class="tag open">Unverified — kept out of the article</span>
+        <p><b>Lobbying and the Higgins letter.</b> No source links Gerry to lobbying on theatre-ticket tax or late drinking licences. The <i>Irish Times</i> obituary does confirm that the May 2014 tribute included a <i>message</i> from President Michael D. Higgins — and the article says exactly that. The family's recollection of a thank-you <i>letter</i> from the President remains unverified; a message and a letter are not the same claim.</p></li>
+      <li><span class="tag fixed">Corrected by the research</span>
+        <p><b><i>Children of a Lesser God</i> and the West End.</b> Family recollection had this Dublin production transferring to the West End. The record shows the opposite order: the West End production opened in 1981, two years <i>before</i> the Olympia staging (spring 1983). The documented transfer is Dublin → Cork (4 July 1983), and that is what the article says. The story that the production paid for the move from Sutton Park to Taney Rise ("Medoff") is family recollection only and is not in the article.</p></li>
+      <li><span class="tag fixed">Corrected by the research</span>
+        <p><b><i>Blood Brothers</i> in Cork.</b> Recalled as 1988/89; the archive dates the Cork Opera House run to 16–28 April 1990, after the Olympia opening on 26 December 1989. The article uses the archive dates.</p></li>
+      <li><span class="tag open">Two versions in the sources — article shows both</span>
+        <p><b>When did Gerry take over the Olympia, and did he own it?</b> The venue's own history says the board he joined ran it from the mid-1980s to the 1995 sale; another venue history says he took the lease in 1977; the obituary says Desmond's company eventually bought it from him as sole owner; several press pieces loosely call him "former owner". The article presents the sourced versions side by side rather than picking one. If the family holds paperwork (lease, share records), that would strengthen this section more than anything else.</p></li>
+      <li><span class="tag open">Unverified — kept out of the article</span>
+        <p><b>Brendan Press and Panic Print.</b> Brendan Press is confirmed as a 1970s Dublin printing imprint, but Gerry's role in it and the "Brenda + Ann" naming story are unverified, and no company record was found. Panic Print has no Dublin trace at all in any research pass. Neither is presented as his company in the article.</p></li>
+      <li><span class="tag open">Small loose ends</span>
+        <p><b>Spelling and dates to double-check while editing:</b> the <i>Facade</i> playwright appears as "Trish McMenamin" in the National Library record and "Trish McMerriman" in the <i>Irish Times</i> year-in-review — the draft uses the Library spelling. <i>West Side Story</i>'s run is reported as 16 weeks from 6 December 1990, while the <i>Irish Times</i> review dates the opening to 11 December 1990; the article gives the opening as 11 December. The Irish Independent's 17 September 2021 interview with Fiona has only been seen as a headline and snippet, so nothing is quoted from it.</p></li>
+    </ul>
+
+    <h3 style="font-family:inherit">How to submit it</h3>
+    <ol>
+      <li>Read the article above and fix anything that reads wrong — names, dates, emphases. Use <b>Edit the article text</b> at the top, or just note the changes.</li>
+      <li>Optionally, order the €3.50 CRO printout for Aungier Print (company 213954) and swap it in as the source for the printing section.</li>
+      <li>Use <b>Copy wikitext</b> or <b>Download wikitext</b> at the top of this page, create a Wikipedia account, and paste it in as a draft via <b>Articles for Creation</b>. Declare the family connection on the draft's talk page — Wikipedia requires that, and declaring it up front helps rather than hurts.</li>
+      <li>Expect a volunteer review to take weeks. Reviewers may trim claims, reformat citations, or ask for the obituary and court-case coverage to be foregrounded — all normal.</li>
+    </ol>
+  </section>
+
+  <footer>
+    Draft prepared 29 November 2026 from five research passes (Irish Newspaper Archive, Irish Times archive, National Library of Ireland catalogue, Companies Registration Office notices, and web sources), summarised in the References above. This page is a private family draft styled after Wikipedia; it is not affiliated with Wikipedia or the Wikimedia Foundation.
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var WIKITEXT = [
+"{{Draft article}}",
+"",
+"{{Infobox person",
+"| name = Gerry Sinnott",
+"| birth_date = {{birth date|1940|11|29|df=y}}",
+"| birth_place = Nenagh, County Tipperary, Ireland",
+"| death_date = {{death date and age|2019|10|10|1940|11|29|df=y}}",
+"| death_place = Bray, County Wicklow, Ireland",
+"| occupation = Theatre producer; managing director of the Olympia Theatre, Dublin; printer",
+"| known_for = Reviving the Olympia Theatre, Dublin",
+"| spouse = Ann Williams (former wife)",
+"| children = Fiona, Shane and Tara Sinnott",
+"}}",
+"",
+"'''Gerry Sinnott''' (29 November 1940 – 10 October 2019) was an Irish theatre producer and impresario, best known as the managing director who revived Dublin's [[Olympia Theatre, Dublin|Olympia Theatre]] after its prolonged closure in the 1970s and ran it until its sale in 1995. A printer by first trade and a former actor, he presented or produced a long run of plays and musicals at the Olympia through the 1980s and early 1990s, including ''Children of a Lesser God'' (1983), ''Blood Brothers'' (1989–90) and a £1 million production of ''West Side Story'' (1990) cast partly in New York. He also ran the Dublin printing company Aungier Print alongside the theatre.",
+"",
+"Sinnott spent £300,000 refurbishing the Olympia and was credited with saving the theatre after the collapse of its proscenium arch in 1974. His tenure ended with a partnership with Denis Desmond's MCD and the theatre's sale in 1995, after an earlier agreed sale had collapsed into litigation. A bursary for LGBT theatre artists was named after him in 2020, and in 2021 his family led the campaign against the theatre's renaming as the 3Olympia.",
+"",
+"== Early life and acting ==",
+"Sinnott was born on 29 November 1940 in Nenagh, County Tipperary, one of eight children of Thomas Sinnott, a retailer, and Molly Sinnott (née Friel). He came from Ballyartella, outside Nenagh, and was apprenticed as a printer at the ''Nenagh Guardian'' at the age of 14, working as a compositor. He was fluent in Irish.",
+"",
+"Acting in local drama societies led, at the age of 20, to praise for his performances at the All-Ireland Gaelic Drama Festival in Thurles. A year later he appeared at An Taibhdhearc in Galway, where he was spotted by Ernest Blythe and cast at the Abbey Theatre alongside a young Donal McCann. The Abbey's director, Frank Dermody, discouraged him from pursuing acting professionally. Sinnott later recalled: \"It was shattering at the time, but in retrospect it was a good thing, because now I think I've found my niche.\"",
+"",
+"== Printing ==",
+"Sinnott continued in printing alongside his theatre work and was managing director of the Olympia while running Aungier Print. Aungier Print Limited was incorporated on 4 March 1994 (company number 213954), based at Sackville Place, off O'Connell Street in Dublin, and was dissolved on 9 April 2020 after a winding-up process through the second half of 2019. Company-information services list its directors as Gerard Michael Sinnott, Fiona Mary Sinnott and Tara Sinnott, with Fiona Sinnott also as company secretary, and its shareholders as Tara, Fiona and Shane Sinnott. An earlier business name, Brendan Press, appears as a Dublin printing imprint in the 1970s, although Sinnott's role in that business has not been independently established.",
+"",
+"== The Olympia Theatre ==",
+"The Olympia, one of Dublin's oldest theatres, was badly damaged when its proscenium arch collapsed in 1974 and faced a prolonged closure under Dublin City Council. Sinnott is credited with reviving the theatre after that closure, and spent £300,000 on refurbishing it. Sources differ on when his tenure began: the theatre's own history describes the board he joined running the Olympia from the mid-1980s until its purchase by Denis Desmond and Caroline Downey in 1995, while another venue history states that he took over the lease and the running of the theatre in 1977 and had an \"18 year reign until 1995\". His ''Irish Times'' obituary states that he later partnered with Denis Desmond and MCD, whose company eventually bought the theatre from him when he was its sole owner.",
+"",
+"By May 1984 Sinnott was the Olympia's managing director, and was publicly critical of arts funding: in an ''Irish Times'' report of a theatre seminar that month he described the figure of less than 2 per cent of Dubliners attending the theatre as \"pathetically small\" and called the Arts Council's touring policy \"disastrous\". In September 1984 he confirmed that the theatre would be temporarily renamed the Star of Erin — its original 1916 name — for a production opening that October. In 1991 he launched \"Midnight at the Olympia\", a late-night rock showcase. Correspondence held by the University of Limerick archives also records his interest, in 1988–89 and again in 1994, in producing a play titled ''The Stepping Stone'', subject to finance being available in advance; the production did not proceed.",
+"",
+"== Productions ==",
+"Sinnott presented productions under his own name and, for ''Children of a Lesser God'' in 1983, under the presenting credit \"Gerry Sinnott Productions\". Notable productions included:",
+"* '''''Children of a Lesser God''''' (1983) — opened at the Olympia in spring 1983 and transferred to Cork on 4 July 1983.",
+"* '''''West Side Story''''' (1990–91) — costing £1 million (reported at the time as well over £1 million), it ran for four months to packed houses over a 16-week run from December 1990. Sinnott auditioned in New York, including auditioning 1,000 women for the role of Anita. Court papers in later litigation recorded that the production lost at least £100,000.",
+"* '''''Keely and Du''''' (1993) — Jane Martin's play about abortion, starring Louise Fletcher, at the 1993 Dublin Theatre Festival.",
+"* '''''La Cage aux Folles''''' (1993) — the Irish premiere, staged a week after homosexuality was decriminalised in Ireland (24 June 1993).",
+"* '''Christmas pantomime, 1998''' — the first Irish producer to cast two young black Irish actors, Peter Smith and Samantha Mumba, as pantomime leads.",
+"",
+"Selected productions: Children of a Lesser God (1983); Facade (1984); Run for Your Wife (1984); How the Other Half Loves (1986); Bugsy Malone (Christmas 1986); Noises Off (1987); Nunsense (1988, assistant producer); Blood Brothers (Olympia 1989; Cork Opera House, 16–28 April 1990); It Runs in the Family (1990); West Side Story (1990–91); The Woman in Black (1992–93); La Cage aux Folles (1993); Keely and Du (1993); Aspects of Love (1997, co-producer).",
+"",
+"== Olympia sale and litigation ==",
+"An agreed sale of the Olympia in 1991 collapsed, and in 1995 Sinnott sued the publican Gerry O'Reilly for over £250,000 arising from the failed transaction. The case papers recorded Sinnott's holding as 25,025 shares, priced at £340,000, and recorded the loss of at least £100,000 on ''West Side Story''. The theatre was sold in 1995 to Denis Desmond and Caroline Downey, per the venue's own history; Sinnott's obituary records that Desmond's company bought it from Sinnott, by then its sole owner, after a period in partnership with Desmond and MCD.",
+"",
+"== Later recognition and legacy ==",
+"In May 2014 the Olympia held a celebratory night in Sinnott's honour — billed as \"Olympia Stars Salute to Gerry Sinnott\" on 18 May 2014 — at which a message from the President of Ireland, Michael D. Higgins, was included.",
+"",
+"In 2020 the International Dublin Gay Theatre Festival announced the Gerry Sinnott (LGBT Ally) Bursary, one of five new bursaries for Irish LGBT+ theatre, supported that year by Sinnott's family.",
+"",
+"When the Olympia was renamed the 3Olympia under a sponsorship deal in 2021, Sinnott's family called the change \"cultural vandalism\" and organised a petition against it; his daughter Fiona was quoted in ''The Guardian'''s coverage of the backlash.",
+"",
+"== Personal life and death ==",
+"Sinnott was survived by his children Fiona, Shane and Tara, his former wife Ann Williams, an actress who had performed in his productions under the name Ann Sinnott, his sisters Eileen, Therese and Dolores, and his brother Thomas. His sisters Miriam and Angela and his brother Patrick, a Royal Navy sailor killed aboard HMS Amethyst in the Yangtze incident of 1949, predeceased him.",
+"",
+"He died on 10 October 2019, aged 78, late of Rathfarnham, Dublin, and Nenagh. His death notice records that he died at Cairnhill Nursing Home, Bray, County Wicklow, surrounded by his family; his funeral was held in Rathfarnham with burial at Crosstown Cemetery, Wexford. His obituary in ''The Irish Times'' was headlined \"Impresario who revived the Olympia Theatre\".",
+"",
+"== References ==",
+"{{reflist}}",
+"<!-- Key sources, to be converted to citation templates during review:",
+"1. \"Gerry Sinnott obituary: Impresario who revived the Olympia Theatre\", The Irish Times, 1 November 2019.",
+"2. Death notice and condolence book, RIP.ie, October 2019.",
+"3. Olympia Theatre venue history (3Olympia).",
+"4. The Irish Times archive: Kennedy, 14 May 1984, p.8; \"Theatre to have name change\", 20 Sep 1984, p.8; Nowlan, West Side Story review, 12 Dec 1990, p.14; Nowlan, \"1984 in the Theatre\", 28 Dec 1984, p.14.",
+"5. Irish Newspaper Archive coverage, searched 29 November 2026 (productions; 1995 litigation).",
+"6. National Library of Ireland catalogue (programme credits).",
+"7. GlobalDatabase / SoloCheck, Aungier Print Limited (no. 213954) — replace with CRO printout if obtained.",
+"8. CRO gazette notices, cro.ie (Aungier Print filings 2017–2019).",
+"9. GoldenPlec, \"Olympia Stars Salute to Gerry Sinnott\", 18 May 2014.",
+"10. GCN (2021) and gaytheatre.ie (2021), Gerry Sinnott (LGBT Ally) Bursary.",
+"11. Rory Carroll, The Guardian, 21 September 2021; Irish Independent, 17 September 2021 (snippet only).",
+"12. Carrefour des arts, Olympia Theatre venue history (1977 lease claim).",
+"13. University of Limerick archives, IE 2135 P30/2/1/26/6 (The Stepping Stone correspondence).",
+"-->",
+"",
+"[[Category:1940 births]]",
+"[[Category:2019 deaths]]",
+"[[Category:Irish theatre managers and producers]]",
+"[[Category:People from Nenagh]]"
+].join("\n");
+
+var box = document.getElementById('wikitext-box');
+box.value = WIKITEXT;
+
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function showWikitext(){
+  document.getElementById('wikitext-view').classList.add('open');
+  document.getElementById('article-view').style.display = 'none';
+  document.getElementById('checklist').style.display = 'none';
+  window.scrollTo({top:0});
+}
+function showArticle(){
+  document.getElementById('wikitext-view').classList.remove('open');
+  document.getElementById('article-view').style.display = '';
+  document.getElementById('checklist').style.display = '';
+  window.scrollTo({top:0});
+}
+function copyWikitext(){
+  var text = box.value;
+  function done(){ toast('Wikitext copied — paste it into your Wikipedia draft page.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    showWikitext(); box.focus(); box.select();
+    try { document.execCommand('copy'); done(); }
+    catch(e){ toast('Copy blocked — the wikitext is selected; copy it manually.'); }
+  }
+}
+function downloadWikitext(){
+  var blob = new Blob([box.value], {type:'text/plain;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'Gerry_Sinnott_Wikipedia_draft.wiki';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  toast('Downloaded Gerry_Sinnott_Wikipedia_draft.wiki');
+}
+
+document.getElementById('btn-wikitext').addEventListener('click', showWikitext);
+document.getElementById('tab-wikitext').addEventListener('click', showWikitext);
+document.getElementById('btn-back').addEventListener('click', showArticle);
+document.getElementById('btn-copy').addEventListener('click', copyWikitext);
+document.getElementById('btn-copy2').addEventListener('click', copyWikitext);
+document.getElementById('btn-download').addEventListener('click', downloadWikitext);
+document.getElementById('btn-download2').addEventListener('click', downloadWikitext);
+
+var editBtn = document.getElementById('btn-edit');
+var article = document.getElementById('article-view');
+editBtn.addEventListener('click', function(){
+  var on = article.getAttribute('contenteditable') === 'true';
+  if (on){
+    article.removeAttribute('contenteditable');
+    editBtn.setAttribute('aria-pressed','false');
+    editBtn.textContent = '✎ Edit the article text';
+    document.getElementById('edit-hint').classList.remove('show');
+    toast('Edit mode off. Remember: on-screen edits are not saved — copy the wikitext or note changes before closing.');
+  } else {
+    article.setAttribute('contenteditable','true');
+    editBtn.setAttribute('aria-pressed','true');
+    editBtn.textContent = '✓ Done editing';
+    document.getElementById('edit-hint').classList.add('show');
+    article.focus();
+    toast('Edit mode on — click any paragraph and type.');
+  }
+});
+</script>
+</body>
+</html>
